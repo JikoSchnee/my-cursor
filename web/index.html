@@ -1,8 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  const mobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+    || navigator.userAgentData?.mobile
+    || (navigator.maxTouchPoints > 1 && (navigator.platform === 'MacIntel' || matchMedia('(pointer: coarse)').matches));
+  if (mobileDevice && new URLSearchParams(location.search).get('view') !== 'desktop') {
+    location.replace('card.html' + location.search + location.hash);
+  }
+</script>
 <title>天素罗 · 网页桌宠</title><link rel="icon" href="avatar.png"><link rel="stylesheet" href="style.css">
+<style>@media(max-width:590px){nav{gap:4px}nav .mobile-link{width:auto;padding:0 8px;font-size:13px}strong img{display:none}}</style>
 <body><div id="world"></div>
 <header><strong><img src="avatar.png" alt="">天素罗</strong><nav>
+<a class="mobile-link" href="card.html">手机版</a>
 <button id="theme" title="切换夜晚"></button>
 <a data-url="https://github.com/JikoSchnee/my-cursor/releases/latest" title="GitHub 下载" data-icon="download"><span>下载</span></a>
 <a data-url="https://github.com/JikoSchnee/my-cursor" title="GitHub 仓库 · 欢迎提 PR" data-icon="github"><span>GitHub · 欢迎提 PR</span></a>
