@@ -2,7 +2,7 @@ name: Publish web preview
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'LICENSE', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - run: for file in web/*.js; do node --check "$file"; done
+      - run: cp LICENSE web/LICENSE
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
