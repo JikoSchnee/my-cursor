@@ -1,5 +1,5 @@
 const ctx=$('pet').getContext('2d'),images={},tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-function sheet(k){if(!images[k]){let img=images[k]=new Image();img.src=k+'.webp'}return images[k]}
+function sheet(k){if(!images[k]){let img=images[k]=new Image();img.src=k+'.webp'+(k==='keys'?'?v=2':'')}return images[k]}
 const front=new Image();front.src='avatar.png';
 sheet('idle');sheet('chips');
 let x=innerWidth/2,y=innerHeight*.51,mx=x,my=y,angle=0,phase=0,quiet=0,last=performance.now(),held=0,foot=0,typing=0,spin=0,jump=0,preview=-1,t=0,nextIdle=0,cool=0,path=[],timer,moving=false;
