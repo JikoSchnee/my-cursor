@@ -1,0 +1,7 @@
+* text=auto
+*.cmd text eol=crlf
+*.rsp text eol=lf
+*.pack binary
+*.wav binary
+*.png binary
+*.webp binary

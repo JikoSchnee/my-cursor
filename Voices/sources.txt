@@ -1,0 +1,8 @@
+﻿01 欧耶.wav  天素罗不同版本的欧耶  0.96-2.11s  https://www.bilibili.com/video/BV1G9UdBeE9F/
+02 欧耶2.wav  天素罗不同版本的欧耶  6.20-7.40s  https://www.bilibili.com/video/BV1G9UdBeE9F/
+09 哭哭.wav  天素罗哭泣一小时纯享版  0.06-2.46s  https://www.bilibili.com/video/BV1Muj369ETo/
+12 天素罗饱饱想要给你一拳.wav  天素罗饱饱对你说  0.00-2.66s  https://www.bilibili.com/video/BV1zk1vz8ETf/
+13 你好我是天素罗.wav  天素罗哄你睡觉（道具触发音+轻语）  0.00-2.87s  https://www.bilibili.com/video/BV1WJP5z6EG7/
+16 小脑袋特别晕.wav  4.393-6.17s  https://www.bilibili.com/video/BV1sDg16wENM/
+23 希望你能睡个好觉.wav  7.09-9.94s  https://www.bilibili.com/video/BV1WJP5z6EG7/
+34 哭泣（循环）.wav  0.00-6.59s  https://www.bilibili.com/video/BV1mZCCByEdW/
