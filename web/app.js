@@ -1,23 +1,37 @@
 const ctx=$('pet').getContext('2d'),images={},tau=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-function sheet(k){if(!images[k]){let img=images[k]=new Image();img.src=k+'.webp'+(k==='keys'?'?v=2':'')}return images[k]}
+const compact=document.body.classList.contains('card');
+function sheet(k){
+ if(!images[k]){
+  const img=images[k]=new Image();
+  const path=compact?'card/'+k:k;
+  img.src=path+'.webp'+(compact?'?v=4':k==='keys'?'?v=2':'');
+ }
+ return images[k];
+}
 const front=new Image();front.src='avatar.png';
-sheet('idle');sheet('chips');
+sheet('idle');if(!compact)sheet('chips');
 let x=innerWidth/2,y=innerHeight*.51,mx=x,my=y,angle=0,phase=0,quiet=0,last=performance.now(),held=0,foot=0,typing=0,spin=0,jump=0,preview=-1,t=0,nextIdle=0,cool=0,path=[],timer,moving=false;
-if(matchMedia('(pointer:coarse)').matches)talk.textContent='滑动屏幕，我会跟着你哦！';
+if(!compact&&matchMedia('(pointer:coarse)').matches)talk.textContent='滑动屏幕，我会跟着你哦！';
 function say(msg){clearTimeout(timer);talk.textContent=msg;talk.hidden=false;timer=setTimeout(()=>{if(!paused)talk.hidden=true},2500)}
 function center(){x=mx=innerWidth/2;y=my=innerHeight*.51;angle=0}
 addEventListener('resize',()=>{theme();center()});
 function demo(id,auto=false){if(paused)pausePet(false);if(!auto)center();preview=id;t=quiet=jump=spin=typing=foot=0;path=[];say(names[id]);let idSound=[12,0,0,9,9,1,2,1,0,0,0,16,9][id];stop();if(idSound)play(idSound);if(id==11)sheet('dizzy')}
-function gesture(e){let a=path.at(-1),now=e.timeStamp;while(path.length&&now-path[0].time>1150)path.shift();let dx=mx-a?.x,dy=my-a?.y,dist=Math.hypot(dx,dy);if(dist<6)return;
- let dir=Math.atan2(dy,dx),change=a?Math.atan2(Math.sin(dir-a.dir),Math.cos(dir-a.dir)):0;
+function gesture(e){let now=e.timeStamp;while(path.length&&now-path[0].time>(compact?1800:1150))path.shift();
+ let a=path.at(-1);
+ if(!a){path.push({x:mx,y:my,time:now,change:0,dist:0});return}
+ let dx=mx-a.x,dy=my-a.y,dist=Math.hypot(dx,dy);if(dist<6)return;
+ let dir=Math.atan2(dy,dx),change=a.dir===undefined?0:Math.atan2(Math.sin(dir-a.dir),Math.cos(dir-a.dir));
  if(dist>350||Math.abs(change)>1.65)path=[];
  path.push({x:mx,y:my,time:now,dir,change:change||0,dist:dist||0});let total=0,sum=0,length=0;for(let p of path){total+=p.change;sum+=Math.abs(p.change);length+=p.dist}
  if(Math.abs(total)>turns()*tau-.12&&length>375*turns()&&Math.abs(total)>.82*sum){cool=4.5;demo(11,true)}}
 function active(){if(paused||preview>=0)return false;quiet=0;talk.hidden=true;return true}
+if(!compact){
 world.onpointermove=e=>{if(!panel.hidden||!active())return;mx=e.clientX;my=e.clientY;if(!held&&!cool)gesture(e)};
 world.onpointerdown=e=>{e.preventDefault();if(!panel.hidden){closePanel();return}if(!active())return;world.setPointerCapture(e.pointerId);mx=e.clientX;my=e.clientY;path=[];if(e.pointerType=='touch')return;
  if(e.button==1)jump=.384;else{held=e.button==2?13:15;foot=.15}play(Math.random()<.5?1:2)};
-world.oncontextmenu=e=>e.preventDefault();world.onpointercancel=world.onpointerup=window.onblur=()=>held=0;
+world.onpointercancel=world.onpointerup=window.onblur=()=>held=0;
+}
+world.oncontextmenu=e=>e.preventDefault();
 world.onwheel=e=>{e.preventDefault();if(active())spin=clamp(spin+Math.sign(e.deltaY),-2,2)};
 addEventListener('keydown',e=>{if(e.key=='Escape'){closePanel();return}if(e.target.tagName=='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;if(panel.hidden&&active())typing=.62});
 document.onvisibilitychange=()=>{if(document.hidden)stop()};
@@ -53,14 +67,24 @@ function tick(now){requestAnimationFrame(tick);let dt=Math.min(.05,(now-last)/10
  else if(pose=='fall'){if(t>.32){key='dizzy';index=Math.floor(t*60)}}
  else if(pose){
   const dir=Math.round(view/2)%24,footPose=pose==13||pose==15;
-  key='move'+pose+'-'+Math.floor(dir/6);
-  index=dir%6*(footPose?5:12)+(footPose?Math.min(4,Math.floor(phase*60)):frame);
+  const step=footPose?Math.min(4,Math.floor(phase*60)):frame;
+  if(compact){
+   // Card sheets store 12 directions with 6 motion frames or 5 foot frames each.
+   key='move'+pose;
+   index=(Math.round(view/4)%12)*(footPose?5:6)+(footPose?step:Math.floor(step/2));
+  }else{
+   key='move'+pose+'-'+Math.floor(dir/6);
+   index=dir%6*(footPose?5:12)+step;
+  }
  }
+ // The card keeps every third 60 fps frame to limit decoded image size.
+ if(compact&&(key==='chips'||key==='dizzy'))index=Math.floor(index/3);
  let img=sheet(key);
  if(!img.complete||!img.naturalWidth){img=sheet('idle');index=view}
  if(img.complete&&img.naturalWidth){
   ctx.clearRect(0,0,256,256);
-  ctx.drawImage(img,index%12*256,Math.floor(index/12)*256,256,256,0,0,256,256);
+  const cell=img.naturalWidth/12;
+  ctx.drawImage(img,index%12*cell,Math.floor(index/12)*cell,cell,cell,0,0,256,256);
  }else if(front.naturalWidth){ctx.clearRect(0,0,256,256);ctx.drawImage(front,0,0)}
  buddy.style.width=size+'px';buddy.style.left=clamp(x,pad,innerWidth-pad)+'px';buddy.style.top=clamp(y-lift,pad,innerHeight-pad)+'px';
 }

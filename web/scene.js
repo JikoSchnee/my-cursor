@@ -1,4 +1,5 @@
 const world=document.querySelector('#world');
 function landscape(night){
- world.style.backgroundImage=night?'url(night.jpg)':'url(day.jpg)';
+ const base=world.closest('.card')?'card/':'';
+ world.style.backgroundImage='url('+base+(night?'night.jpg':'day.jpg')+')';
 }

@@ -6,12 +6,16 @@ for(let el of document.querySelectorAll('[data-icon]')){
  if(el.tagName=='A'){if(el.dataset.url){el.href=el.dataset.url;el.title=el.title.split(' ·')[0]}else el.setAttribute('aria-disabled',true)}
 }
 const defaults={size:170,delay:3,gap:60,sense:1,volume:65,night:true};let cfg={...defaults};
-try{Object.assign(cfg,JSON.parse(localStorage.suluo))}catch{}
-function save(){try{localStorage.suluo=JSON.stringify(cfg)}catch{}}
+const isCard=document.body.classList.contains('card');
+if(isCard) Object.assign(cfg,{night:false,size:200,gap:32,sense:2});
+else try{Object.assign(cfg,JSON.parse(localStorage.suluo))}catch{}
+function save(){if(!isCard)try{localStorage.suluo=JSON.stringify(cfg)}catch{}}
 function theme(){document.body.classList.toggle('night',cfg.night);$('theme').innerHTML=icon(cfg.night?'sun':'moon');$('theme').title=cfg.night?'切换白天':'切换夜晚';landscape(cfg.night)}
 theme();$('theme').onclick=()=>{cfg.night=!cfg.night;save();theme()};
+if(!isCard){
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('当前浏览器不支持全屏')}};
 document.onfullscreenchange=()=>$('full').innerHTML=icon('full')+(document.fullscreenElement?'退出':'全屏');
+}
 const files={13:'你好我是天素罗',1:'欧耶',2:'欧耶 2',9:'哭哭',16:'小脑袋特别晕',12:'天素罗饱饱想要给你一拳',23:'希望你能睡个好觉',34:'哭泣（循环）'};
 let sound=new Audio(),current=0,audition=false,unlocked=false,paused=false;
 function volume(){sound.volume=cfg.volume*(cfg['v'+current]??100)/10000}
@@ -19,7 +23,8 @@ function stop(){sound.pause();current=0;audition=false;document.querySelectorAll
 function play(id,test=false){stop();current=id;audition=test;sound.src=String(id).padStart(2,'0')+'.wav';sound.loop=id==9&&!test;volume();sound.play().catch(()=>{});document.querySelector('[data-file="'+id+'"]')?.classList.add('on')}
 sound.onended=stop;
 function enable(){if(!unlocked){unlocked=true;if(!paused)play(13)}}
-addEventListener('pointerdown',enable);addEventListener('keydown',enable);
+if(isCard)world.addEventListener('pointerdown',enable);
+else{addEventListener('pointerdown',enable);addEventListener('keydown',enable)}
 const names='吃薯片 走路 转身 哭着跑 猛跳 抬左脚 抬右脚 原地跳 注视 顺时针 逆时针 晕倒 敲键盘'.split(' '),turns=()=>[3,2,1.5][cfg.sense];
 function closePanel(){if(audition)stop();panel.hidden=true;panel.dataset.page='';document.querySelectorAll('footer button').forEach(b=>b.classList.remove('on'))}
 function slider(key,text,min,max,unit){let label=document.createElement('label');label.innerHTML=text+'<input type="range" aria-label="'+(files[key.slice(1)]||key)+'" min="'+min+'" max="'+max+'" value="'+(cfg[key]??100)+'"><output></output>';panel.append(label);let input=label.querySelector('input');function show(){label.lastChild.textContent=key=='sense'?['低','标准','高'][cfg.sense]:input.value+unit}show();input.oninput=()=>{cfg[key]=+input.value;show();volume();save()}}
@@ -31,6 +36,6 @@ function openPanel(k){let same=panel.dataset.page==k;closePanel();if(same)return
  }else if(k=='voices'){
  slider('volume','<span>总音量</span>',0,100,'%');for(let id of [13,1,2,9,16,12,23,34]){slider('v'+id,'<button data-file="'+id+'">'+files[id]+'</button>',0,100,'%');panel.lastChild.firstChild.onclick=()=>audition&&current==id?stop():play(id,true)}
  }else{slider('size','<span>大小</span>',50,200,'%');slider('delay','<span>待机时间</span>',1,60,' 秒');slider('gap','<span>跟随距离</span>',30,180,' px');slider('sense','<span>晕倒灵敏度</span>',0,2,'');panel.insertAdjacentHTML('beforeend','<button id="reset">恢复默认</button>');$('reset').onclick=()=>{cfg={...defaults,night:cfg.night};save();volume();closePanel();openPanel(k)}}}
-for(let k of ['actions','voices','settings'])$(k).onclick=()=>openPanel(k);
+if(!isCard)for(let k of ['actions','voices','settings'])$(k).onclick=()=>openPanel(k);
 function pausePet(value){paused=value;stop();$('pause').innerHTML=icon(value?'play':'pause')+(value?'继续':'暂停');talk.hidden=!value;talk.textContent='已暂停'}
-$('pause').onclick=()=>{closePanel();pausePet(!paused)};
+if(!isCard)$('pause').onclick=()=>{closePanel();pausePet(!paused)};
